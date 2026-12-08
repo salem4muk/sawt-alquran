@@ -1,0 +1,109 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم | صوت القرآن يصل</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#153967">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>:root{--navy:#153967;--teal:#489294;--line:rgba(21,57,103,.12);--soft:rgba(72,146,148,.08);--red:#c0392b}
+*{box-sizing:border-box;margin:0}body{font-family:'Cairo',Tahoma,sans-serif;color:var(--navy);background:#f4f7f9;line-height:1.7}
+.wrap{max-width:900px;margin:auto;padding:16px}header{background:var(--navy);color:#fff;padding:14px 0}header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:0;padding-bottom:0}
+header a{color:#fff;font-size:.9rem;opacity:.85}h1{font-size:1.2rem}h2{font-size:1.05rem;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 4px 18px rgba(21,57,103,.05)}
+.btn{font:inherit;font-weight:700;border:2px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:10px 22px;cursor:pointer;min-height:44px}
+.btn:hover{background:var(--navy);border-color:var(--navy)}.btn.o{background:#fff;color:var(--navy);border-color:var(--line)}.btn.o:hover{border-color:var(--teal)}
+.btn:disabled{opacity:.5;cursor:wait}input{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--navy);background:#fff}
+label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}.summary div{background:var(--soft);border-radius:14px;padding:12px}
+.summary b{display:block;font-size:1.35rem}.summary span{font-size:.8rem;opacity:.75}
+.bar{height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.shares{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.sh{border:2px solid var(--line);border-radius:16px;padding:16px;text-align:center}.sh h3{font-size:1rem}.sh .v{font-size:.85rem;opacity:.7}
+.ctr{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}
+.ctr button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:1.4rem;font-weight:900;color:var(--navy);cursor:pointer}
+.ctr button:hover{border-color:var(--teal);color:var(--teal)}.ctr input{width:90px;text-align:center;font-size:1.4rem;font-weight:900}
+.sub{font-size:.9rem;font-weight:700;color:var(--teal)}.gold{background:var(--navy);color:#fff;border-color:var(--navy)}.gold .sub{color:#9fd6d7}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dirty{display:none;color:var(--red);font-weight:700;font-size:.9rem}.dirty.on{display:inline}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:99px;transition:.3s;z-index:9;max-width:92%;text-align:center}#toast.on{transform:translateX(-50%)}#toast.err{background:var(--red)}
+.hint{font-size:.85rem;opacity:.75;margin-top:6px}#login{max-width:460px;margin:40px auto}
+@media(max-width:640px){.summary{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap"><h1>لوحة التحكم – صوت القرآن يصل</h1><a href="./" target="_blank">عرض الصفحة ↗</a></div></header>
+
+<div class="wrap" id="login"><div class="card"><h2>تسجيل الدخول</h2>
+<label for="tok">مفتاح الدخول (GitHub Token)</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+<p class="hint">يُحفظ المفتاح في هذا الجهاز فقط. بدونه لا يمكن تعديل الأرقام.</p>
+<div class="actions" style="margin-top:12px"><button class="btn" id="loginBtn">دخول</button></div></div></div>
+
+<div class="wrap" id="app" hidden>
+<div class="card"><h2>الملخص (كما سيظهر للزوار)</h2>
+<div class="summary"><div><b id="sCol">0</b><span>المجمع (ريال سعودي)</span></div><div><b id="sPct">0%</b><span>نسبة الإنجاز</span></div><div><b id="sRem">0</b><span>المتبقي</span></div><div><b id="sCnt">0</b><span>إجمالي الأسهم</span></div></div>
+<div class="bar"><i id="sBar"></i></div></div>
+
+<div class="card"><h2>عدد الأسهم</h2><div class="shares">
+<div class="sh"><h3>السهم العادي</h3><div class="v">20 ريال للسهم</div>
+<div class="ctr"><button data-k="normal" data-d="-1">−</button><input type="number" min="0" id="normal"><button data-k="normal" data-d="1">+</button></div><div class="sub" id="tN">0 ريال</div></div>
+<div class="sh"><h3>السهم الفضي</h3><div class="v">50 ريال للسهم</div>
+<div class="ctr"><button data-k="silver" data-d="-1">−</button><input type="number" min="0" id="silver"><button data-k="silver" data-d="1">+</button></div><div class="sub" id="tS">0 ريال</div></div>
+<div class="sh gold"><h3>السهم الذهبي</h3><div class="v">مبلغ مفتوح</div>
+<div class="ctr"><button data-k="gold" data-d="-1">−</button><input type="number" min="0" id="gold"><button data-k="gold" data-d="1">+</button></div>
+<label for="goldAmount" style="color:#fff">إجمالي مبالغ الأسهم الذهبية (ريال)</label><input type="number" min="0" id="goldAmount"></div>
+</div></div>
+
+<div class="card"><h2>إضافة تبرع ذهبي سريع</h2><div class="row">
+<div><label for="qAmt">المبلغ (ريال سعودي)</label><input type="number" min="1" id="qAmt" placeholder="مثلاً 300"></div>
+<div><label for="qName">اسم المتبرع (اختياري، للسجل فقط)</label><input id="qName" placeholder="فاعل خير"></div></div>
+<div class="actions" style="margin-top:12px"><button class="btn o" id="qAdd">+ إضافة سهم ذهبي</button></div></div>
+
+<div class="card"><h2>الإعدادات</h2><div class="row">
+<div><label for="goal">الهدف النهائي (ريال سعودي)</label><input type="number" min="1" id="goal"></div>
+<div><label for="extra">مبالغ أخرى خارج الأسهم (ريال)</label><input type="number" min="0" id="extra"></div></div></div>
+
+<div class="card" style="position:sticky;bottom:10px"><div class="actions">
+<button class="btn" id="save">حفظ ونشر</button><button class="btn o" id="reload">إعادة التحميل</button>
+<span class="dirty" id="dirty">● توجد تغييرات غير محفوظة</span></div>
+<p class="hint">بعد الحفظ تتحدث الصفحة العامة خلال دقيقة تقريباً.</p></div>
+
+<div class="card"><h2>سجل التعديلات</h2><table><thead><tr><th>الوقت</th><th>التغيير</th></tr></thead><tbody id="log"></tbody></table>
+<div class="actions" style="margin-top:12px"><button class="btn o" id="logout">تسجيل الخروج</button></div></div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const REPO='salem4muk/sawt-alquran', PATH='stats.json', API=`https://api.github.com/repos/${REPO}/contents/${PATH}`;
+const $=s=>document.querySelector(s), fmt=n=>Number(n||0).toLocaleString('en-US');
+let tok='', sha='', data={}, saved='';
+try{tok=localStorage.getItem('qv_tok')||''}catch{}
+const toast=(t,e)=>{const x=$('#toast');x.textContent=t;x.classList.toggle('err',!!e);x.classList.add('on');setTimeout(()=>x.classList.remove('on'),3500)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';b.forEach(c=>r+=String.fromCharCode(c));return btoa(r)};
+const F=['normal','silver','gold','goldAmount','goal','extra'];
+const total=d=>(+d.normal||0)*20+(+d.silver||0)*50+(+d.goldAmount||0)+(+d.extra||0);
+function read(){F.forEach(k=>data[k]=Math.max(0,Math.round(+$('#'+k).value||0)));if(!data.goal)data.goal=12000}
+function fill(){F.forEach(k=>$('#'+k).value=data[k]||0)}
+function render(){read();const c=total(data),p=Math.min(100,Math.round(c/data.goal*1000)/10);
+$('#sCol').textContent=fmt(c);$('#sPct').textContent=p+'%';$('#sRem').textContent=fmt(Math.max(data.goal-c,0));$('#sCnt').textContent=fmt(data.normal+data.silver+data.gold);$('#sBar').style.width=p+'%';
+$('#tN').textContent=fmt(data.normal*20)+' ريال';$('#tS').textContent=fmt(data.silver*50)+' ريال';
+$('#dirty').classList.toggle('on',JSON.stringify(F.map(k=>data[k]))!==saved);
+$('#log').innerHTML=(data.log||[]).slice().reverse().map(l=>`<tr><td>${new Date(l.t).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}</td><td></td></tr>`).join('');
+[...$('#log').querySelectorAll('td:nth-child(2)')].forEach((td,i)=>td.textContent=(data.log||[]).slice().reverse()[i].m)}
+async function gh(method,body){const r=await fetch(API+(method==='GET'?'?t='+Date.now():''),{method,headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body),cache:'no-store'});
+if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r.json()}
+async function load(){const j=await gh('GET');sha=j.sha;data=JSON.parse(b64d(j.content));data.log=data.log||[];fill();saved=JSON.stringify(F.map(k=>+data[k]||0));F.forEach(k=>data[k]=+data[k]||0);if(!data.goal){data.goal=12000}render()}
+function diffMsg(old){const n={normal:'عادي',silver:'فضي',gold:'ذهبي',goldAmount:'مبالغ ذهبية',goal:'الهدف',extra:'مبالغ أخرى'};
+return F.filter(k=>(+old[k]||0)!==data[k]).map(k=>`${n[k]}: ${fmt(old[k])} ← ${fmt(data[k])}`).join('، ')}
+async function save(extraMsg){read();const btn=$('#save');btn.disabled=true;
+try{const cur=await gh('GET');const old=JSON.parse(b64d(cur.content));const m=extraMsg||diffMsg(old);if(!m){toast('لا توجد تغييرات');return}
+data.updated=new Date().toISOString();data.log=[...(old.log||[]),{t:data.updated,m}].slice(-50);
+const out={goal:data.goal,normal:data.normal,silver:data.silver,gold:data.gold,goldAmount:data.goldAmount,extra:data.extra,updated:data.updated,log:data.log};
+const r=await gh('PUT',{message:'تحديث الأرقام: '+m,content:b64e(JSON.stringify(out,null,1)),sha:cur.sha});sha=r.content.sha;saved=JSON.stringify(F.map(k=>data[k]));render();toast('تم الحفظ والنشر ✓')}
+catch(e){toast(e.status===401||e.status===403||e.status===404?'المفتاح غير صالح أو ليس له صلاحية':'تعذر الحفظ، تحقق من الاتصال',1)}finally{btn.disabled=false}}
+async function login(){if(!tok)return;try{await load();$('#login').hidden=true;$('#app').hidden=false}catch(e){toast('المفتاح غير صالح أو ليس له صلاحية',1);$('#login').hidden=false;$('#app').hidden=true}}
+$('#loginBtn').onclick=()=>{tok=$('#tok').value.trim();try{localStorage.setItem('qv_tok',tok)}catch{}login()};
+$('#logout').onclick=()=>{try{localStorage.removeItem('qv_tok')}catch{}location.reload()};
+document.querySelectorAll('.ctr button').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.k);i.value=Math.max(0,(+i.value||0)+ +b.dataset.d);render()});
+F.forEach(k=>$('#'+k).addEventListener('input',render));
+$('#qAdd').onclick=()=>{const a=Math.round(+$('#qAmt').value||0);if(a<=0){toast('أدخل مبلغاً صحيحاً',1);return}
+$('#gold').value=(+$('#gold').value||0)+1;$('#goldAmount').value=(+$('#goldAmount').value||0)+a;const nm=$('#qName').value.trim();
+$('#qAmt').value='';$('#qName').value='';render();save(`سهم ذهبي ${fmt(a)} ريال`+(nm?` – ${nm}`:''))};
+$('#save').onclick=()=>save();$('#reload').onclick=()=>load().then(()=>toast('تم التحديث')).catch(()=>toast('تعذر التحميل',1));
+window.addEventListener('beforeunload',e=>{if($('#dirty').classList.contains('on')){e.preventDefault();e.returnValue=''}});
+login();
+</script></body></html>
