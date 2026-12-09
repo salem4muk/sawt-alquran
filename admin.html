@@ -46,12 +46,12 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px;bord
 <div class="sh"><h3>السهم الفضي</h3><div class="v">50 ريال للسهم</div>
 <div class="ctr"><button data-k="silver" data-d="-1">−</button><input type="number" min="0" id="silver"><button data-k="silver" data-d="1">+</button></div><div class="sub" id="tS">0 ريال</div></div>
 <div class="sh gold"><h3>السهم الذهبي</h3><div class="v">مبلغ مفتوح – أضف كل تبرع بمبلغه</div>
-<div class="gstat"><div><b id="gCnt">0</b><span>عدد الأسهم</span></div><div><b id="gSum">0</b><span>إجمالي المبالغ (ريال)</span></div></div>
+<div class="gstat"><div><b id="gCnt">0</b><span>عدد الأسهم</span></div><div><b id="gSum">0</b><span>إجمالي المبالغ (ريال سعودي)</span></div></div>
 <input type="hidden" id="gold"><input type="hidden" id="goldAmount"></div>
 </div></div>
 
 <div class="card"><h2>إضافة سهم ذهبي</h2><div class="row">
-<div><label for="qAmt">المبلغ</label><div class="cur"><input type="number" min="1" step="any" id="qAmt" placeholder="مثلاً 300"><select id="qCur"><option value="SAR">ريال سعودي</option><option value="YER">ريال يمني</option></select></div><div class="hint conv" id="qConv"></div></div>
+<div><label for="qAmt">المبلغ</label><div class="cur"><input type="number" min="1" step="any" id="qAmt" placeholder="مثلاً 300"><select id="qCur"><option value="SAR" selected>ريال سعودي</option><option value="YER">ريال يمني</option></select></div><div class="hint conv" id="qConv"></div></div>
 <div><label for="qName">اسم المتبرع (اختياري، لا يظهر للزوار)</label><input id="qName" placeholder="فاعل خير"></div></div>
 <div class="actions" style="margin-top:12px"><button class="btn" id="qAdd">+ إضافة وحفظ</button></div>
 <h2 style="margin-top:18px">الأسهم الذهبية المسجلة</h2><table><thead><tr><th>#</th><th>المبلغ</th><th>الاسم</th><th></th></tr></thead><tbody id="gList"></tbody></table>
@@ -88,11 +88,11 @@ function conv(){const r=data.rate||412,q=+$('#qAmt').value||0;$('#qConv').textCo
 function fill(){F.forEach(k=>$('#'+k).value=data[k]||0)}
 function syncGold(){const L=data.goldList||[];$('#gold').value=L.length;$('#goldAmount').value=Math.round(L.reduce((x,e)=>x+(+e.a||0),0)*100)/100}
 function renderGold(){const L=data.goldList||[];$('#gCnt').textContent=fmt(L.length);$('#gSum').textContent=fmt(L.reduce((x,e)=>x+(+e.a||0),0));$('#gEmpty').hidden=L.length>0;
-const tb=$('#gList');tb.innerHTML='';L.forEach((e,i)=>{const tr=document.createElement('tr');[i+1,fmt(e.a)+' ريال'+(e.cur==='YER'?` (${fmt(e.o)} يمني)`:''),e.n||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+const tb=$('#gList');tb.innerHTML='';L.forEach((e,i)=>{const tr=document.createElement('tr');[i+1,fmt(e.a)+' ريال سعودي'+(e.cur==='YER'?` (${fmt(e.o)} يمني)`:''),e.n||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
 const td=document.createElement('td');const b=document.createElement('button');b.className='del';b.textContent='حذف';b.onclick=()=>{if(!confirm('حذف هذا السهم الذهبي؟'))return;data.goldList.splice(i,1);syncGold();render()};td.append(b);tr.append(td);tb.append(tr)})}
 function render(){read();renderGold();conv();const c=total(data),p=Math.min(100,Math.round(c/data.goal*1000)/10);
 $('#sCol').textContent=fmt(c);$('#sPct').textContent=p+'%';$('#sRem').textContent=fmt(Math.max(data.goal-c,0));$('#sCnt').textContent=fmt(data.normal+data.silver+data.gold);$('#sBar').style.width=p+'%';
-$('#tN').textContent=fmt(data.normal*20)+' ريال';$('#tS').textContent=fmt(data.silver*50)+' ريال';
+$('#tN').textContent=fmt(data.normal*20)+' ريال سعودي';$('#tS').textContent=fmt(data.silver*50)+' ريال سعودي';
 $('#dirty').classList.toggle('on',JSON.stringify(F.map(k=>data[k]))!==saved);
 $('#log').innerHTML=(data.log||[]).slice().reverse().map(l=>`<tr><td>${new Date(l.t).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}</td><td></td></tr>`).join('');
 [...$('#log').querySelectorAll('td:nth-child(2)')].forEach((td,i)=>td.textContent=(data.log||[]).slice().reverse()[i].m)}
@@ -116,7 +116,7 @@ $('#cAdd').onclick=()=>{const c=+$('#cYer').value||0;if(c<=0){toast('أدخل ا
 $('#qAdd').onclick=()=>{read();const o=+$('#qAmt').value||0,cur=$('#qCur').value;if(o<=0){toast('أدخل مبلغاً صحيحاً',1);return}
 const a=cur==='YER'?toSar(o):Math.round(o*100)/100;const nm=$('#qName').value.trim();const e={a,n:nm,t:new Date().toISOString()};if(cur==='YER'){e.cur='YER';e.o=o;e.r=data.rate}
 data.goldList=[...(data.goldList||[]),e];syncGold();
-$('#qAmt').value='';$('#qName').value='';render();save(`سهم ذهبي ${fmt(a)} ريال`+(cur==='YER'?` (${fmt(o)} يمني)`:'')+(nm?` – ${nm}`:''))};
+$('#qAmt').value='';$('#qName').value='';$('#qCur').value='SAR';render();save(`سهم ذهبي ${fmt(a)} ريال`+(cur==='YER'?` (${fmt(o)} يمني)`:'')+(nm?` – ${nm}`:''))};
 $('#save').onclick=()=>save();$('#reload').onclick=()=>load().then(()=>toast('تم التحديث')).catch(()=>toast('تعذر التحميل',1));
 window.addEventListener('beforeunload',e=>{if($('#dirty').classList.contains('on')){e.preventDefault();e.returnValue=''}});
 login();
